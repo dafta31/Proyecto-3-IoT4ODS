@@ -15,7 +15,7 @@
 | 12/11/2026 | Pruebas con periféricos y definición del proyecto | Prueba del ESP32 con sensor ultrasónico y servomotor. Definición del proyecto: sistema de riego para Guanacaste, alineado con el ODS 6. | — |
 | 13/11/2026 | Adquisición de sensor de humedad | Compra del sensor de humedad YL-69 y del convertidor ADS1015. | 2 500 |
 | 17/11/2026 | Preparación de componentes | Soldadura de cables de red a los terminales del sensor de humedad (cables más largos). Soldadura de pines al ADS1015. | — |
-| 22/11/2026 | Compra de materiales de plomería | Compra en EPA de una válvula de 1/2" con rosca y una válvula de llenado para inodoro. Compra en Novex de un reductor de 3/4" y un conector macho-macho de 1/2". | — |
+| 22/11/2026 | Compra de materiales de plomería | Compra en EPA de una válvula de 1/2" con rosca y una válvula de llenado para inodoro. Compra en Novex de un reductor de 3/4" y un conector macho-macho de 1/2". | 1560 + 2500 + 4000 |
 | 23/11/2026 | Adquisición de electroválvula | Compra de la electroválvula. | 7 000 |
 | 25/11/2026 | Adquisición de recipientes y brocas | Compra en Envases Costa Rica (Fátima) de dos tarros de 1 galón y dos brocas para madera de 5/8" y 3/4". | — |
 | 26/11/2026 | Ajuste de dimensiones | Las perforaciones con las brocas de 5/8" y 3/4" resultaron insuficientes para los componentes. Compra de brocas de 7/8" y 1". | — |
