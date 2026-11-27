@@ -11,7 +11,7 @@
 
 | Fecha | Actividad | Detalle | Costo (CRC) |
 |---|---|---|---|
-| 11/11/2026 | Adquisición de hardware base | Compra de ESP32 y cable de alimentación tipo C. Prueba inicial de código encendiendo un LED. | 7 000 |
+| 11/11/2026 | Adquisición de hardware base | Compra de ESP32, cable de alimentación tipo C y sensor de nivel de agua (lengueta). Prueba inicial de código encendiendo un LED. | 7 000 |
 | 12/11/2026 | Pruebas con periféricos y definición del proyecto | Prueba del ESP32 con sensor ultrasónico y servomotor. Definición del proyecto: sistema de riego para Guanacaste, alineado con el ODS 6. | — |
 | 13/11/2026 | Adquisición de sensor de humedad | Compra del sensor de humedad YL-69 y del convertidor ADS1015. | 2 500 |
 | 17/11/2026 | Preparación de componentes | Soldadura de cables de red a los terminales del sensor de humedad (cables más largos). Soldadura de pines al ADS1015. | — |
