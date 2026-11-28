@@ -20,6 +20,8 @@
 | 25/11/2026 | Adquisición de recipientes y brocas | Compra en Envases Costa Rica (Fátima) de dos tarros de 1 galón y dos brocas para madera de 5/8" y 3/4". | — |
 | 26/11/2026 | Ajuste de dimensiones | Las perforaciones con las brocas de 5/8" y 3/4" resultaron insuficientes para los componentes. Compra de brocas de 7/8" y 1". | — |
 | 27/11/2026 | Armado de la maqueta y circuito | Perforación lateral del tarro de 1 galón con broca de 7/8" e instalación del sensor de nivel de agua. Ampliación del orificio inferior con la misma broca para que calce el válvula de llenado con su empaque. Compra de reductor de 7/8" a 1" (1 000 CRC). Armado del circuito con pantalla LCD, sensor de humedad y ESP32. | 1 000 |
+| 27/11/2026 | Armado de la maqueta y circuito | Perforación lateral del tarro de 1 galón con broca de 7/8" e instalación del sensor de nivel de agua. Ampliación del orificio inferior con la misma broca para que calce el embudo con su empaque. Compra de reductor de 7/8" a 1" (1 000 CRC). Armado del circuito con pantalla LCD, sensor de humedad y ESP32. La electroválvula funciona a presión por tanto se comprará una electroválvula que funcione con gravedad y sin presión. | 1 000 |
+| 28/11/2026 | Se compra la electroválvula que funciona sin presión en microJPM. | 11 135 |
 
 **Total de gastos registrados:** 
 
