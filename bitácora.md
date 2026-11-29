@@ -22,6 +22,7 @@
 | 27/11/2026 | Armado de la maqueta y circuito | Perforación lateral del tarro de 1 galón con broca de 7/8" e instalación del sensor de nivel de agua. Ampliación del orificio inferior con la misma broca para que calce el válvula de llenado con su empaque. Compra de reductor de 7/8" a 1" (1 000 CRC). Armado del circuito con pantalla LCD, sensor de humedad y ESP32. | 1 000 |
 | 27/11/2026 | Armado de la maqueta y circuito | Perforación lateral del tarro de 1 galón con broca de 7/8" e instalación del sensor de nivel de agua. Ampliación del orificio inferior con la misma broca para que calce el embudo con su empaque. Compra de reductor de 7/8" a 1" (1 000 CRC). Armado del circuito con pantalla LCD, sensor de humedad y ESP32. La electroválvula funciona a presión por tanto se comprará una electroválvula que funcione con gravedad y sin presión. | 1 000 |
 | 28/11/2026 | Comprá de electroválvula | Se compra la electroválvula que funciona sin presión en microJPM. |11 135 |
+| 29/11/2026 | Realización de código con el sensor de húmedad y el convertidor analógico a digital ADS1015. |
 
 **Total de gastos registrados:** 
 
