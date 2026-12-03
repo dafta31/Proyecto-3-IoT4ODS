@@ -24,6 +24,7 @@
 | 28/11/2026 | Comprá de electroválvula | Se compra la electroválvula que funciona sin presión en microJPM. |11 135 |
 | 29/11/2026 | Realización de código con el sensor de húmedad y el convertidor analógico a digital ADS1015. |
 | 30/11/2026 | Se ejecuta la primera prueba con agua con la válvula que funciona con baja presión. |
+| 02/12/2026 | Se soldan cables más largos al sensor de nivel de agua, a la válvula solenoide y al enchufe de 120 V. |
 
 **Total de gastos registrados:** 
 
