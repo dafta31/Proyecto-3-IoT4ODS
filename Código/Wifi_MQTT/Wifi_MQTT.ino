@@ -17,9 +17,9 @@ Versión: 2.3.11
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-void callback(char* topic, byte* payload, unsigned int length){
+//void callback(char* topic, byte* payload, unsigned int length){
 
-}
+//}
 
 void vTelemetria(void *pvParameters){
   
