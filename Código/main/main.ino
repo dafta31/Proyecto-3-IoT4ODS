@@ -15,7 +15,7 @@ Versión: 2.3.11
 
 SemaphoreHandle_t xI2CMutex;
 QueueHandle_t xBaldeQueue;
-QueueHandle_t xTelemtriaQueue;
+QueueHandle_t xTelemetriaQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
@@ -25,7 +25,8 @@ struct datosBalde {
   bool baldeLleno;
 };
 
-void vReadHumidityTask(void *pvParameters){
+void vReadSensorsTask(void *pvParameters){
+  TickType_t tiempo = xTaskGetTickCount();
   for( ;; ){
     datosBalde dato;
     //Se toma el semáforo y se devuelve una vez que se lee el dato.
@@ -39,7 +40,8 @@ void vReadHumidityTask(void *pvParameters){
     dato.baldeLleno = baldeLleno;
 
     //Se anota el mensaje en la cola
-    xQueueSend(xBaldeQueue, &dato, portMAX_DELAY);
+    xQueueSend(xBaldeQueue, &dato, 0);
+    xQueueSend(xTelemetriaQueue, &dato, 0);
 
     float volts = ads.computeVolts(raw);
     //Serial.print("Valor crudo: ");
@@ -47,11 +49,11 @@ void vReadHumidityTask(void *pvParameters){
     //Serial.print("Valor en voltios: ");
     //Serial.println(volts);
 
-    vTaskDelay(pdMS_TO_TICKS(200));
+    vTaskDelayUntil(&tiempo, pdMS_TO_TICKS(200));
   }
 }
 
-void vPrintHumidity(void *pvParameters){
+void vPrintSensorLCD(void *pvParameters){
   for( ;; ){
     datosBalde dato;
     xQueueReceive(xBaldeQueue, &dato, portMAX_DELAY);
@@ -101,8 +103,8 @@ void setup() {
   xTelemetriaQueue = xQueueCreate(10, sizeof(datosBalde));
 
   //Creación de las tareas
-  xTaskCreatePinnedToCore(vReadHumidityTask, "sensor", 4096, NULL, 2, NULL, 1);
-  xTaskCreatePinnedToCore(vPrintHumidity, "lcd", 4096, NULL, 1, NULL, 1);
+  xTaskCreatePinnedToCore(vReadSensorsTask, "sensor", 4096, NULL, 2, NULL, 1);
+  xTaskCreatePinnedToCore(vPrintSensorLCD, "lcd", 4096, NULL, 1, NULL, 1);
 
 }
 

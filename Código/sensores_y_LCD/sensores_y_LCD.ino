@@ -4,6 +4,8 @@ Fecha de creación: 29/Nov/2026
 Funcionalidad: Utilizando el sensor de humedad YL-69 y el ADS1015 e imprimirlos en la pantalla LCD.
 Versión: 2.3.11
 */
+#define PIN_NIVEL 4
+
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/semphr.h>
@@ -12,20 +14,32 @@ Versión: 2.3.11
 #include <LiquidCrystal_I2C.h>
 
 SemaphoreHandle_t xI2CMutex;
-QueueHandle_t xHumidityQueue;
+QueueHandle_t xBaldeQueue;
+QueueHandle_t xTelemtriaQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
 
+struct datosBalde {
+  int16_t humedad;
+  bool baldeLleno;
+};
+
 void vReadHumidityTask(void *pvParameters){
   for( ;; ){
+    datosBalde dato;
     //Se toma el semáforo y se devuelve una vez que se lee el dato.
     xSemaphoreTake(xI2CMutex, portMAX_DELAY);
     int16_t raw = ads.readADC_SingleEnded(0);
     xSemaphoreGive(xI2CMutex);
 
+    bool baldeLleno = (digitalRead(PIN_NIVEL) == LOW);
+
+    dato.humedad = raw;
+    dato.baldeLleno = baldeLleno;
+
     //Se anota el mensaje en la cola
-    xQueueSend(xHumidityQueue, &raw, portMAX_DELAY);
+    xQueueSend(xBaldeQueue, &dato, portMAX_DELAY);
 
     float volts = ads.computeVolts(raw);
     //Serial.print("Valor crudo: ");
@@ -39,16 +53,24 @@ void vReadHumidityTask(void *pvParameters){
 
 void vPrintHumidity(void *pvParameters){
   for( ;; ){
-    int16_t humedadRecibida;
-    xQueueReceive(xHumidityQueue, &humedadRecibida, portMAX_DELAY);
+    datosBalde dato;
+    xQueueReceive(xBaldeQueue, &dato, portMAX_DELAY);
 
     xSemaphoreTake(xI2CMutex, portMAX_DELAY);
+    //lcd.setCursor(0,0);//setCursor(columna, fila)
+    //lcd.print("                ");   // Se asegura de no dejar datos anteriores
     lcd.setCursor(0,0);//setCursor(columna, fila)
-    lcd.print("Humedad:");
-    lcd.setCursor(0,1);
-    lcd.print("                ");   // Se asegura de no dejar datos anteriores
+    lcd.print("Humedad: ");
+    lcd.print(dato.humedad);
+    //lcd.setCursor(0,1);
+    //lcd.print("                ");
     lcd.setCursor(0,1); //Hay que devolver el cursos porque queda al final del último mensaje.
-    lcd.print(humedadRecibida);
+    lcd.print("Nivel: ");
+    if(dato.baldeLleno)
+      lcd.print("   Lleno");
+    else
+      lcd.print("No lleno");
+
     xSemaphoreGive(xI2CMutex);
   }
 }
@@ -57,6 +79,8 @@ void setup() {
   // put your setup code here, to run once:
   //Inicialización serial monitor
   Serial.begin(115200);
+
+  pinMode(PIN_NIVEL, INPUT_PULLUP);
 
   //Asignación de los pines SDA, SCL(en ese orden)
   Wire.begin(21,22);
@@ -73,7 +97,8 @@ void setup() {
   ads.setGain(GAIN_ONE);
 
   xI2CMutex = xSemaphoreCreateMutex();
-  xHumidityQueue = xQueueCreate(10, sizeof(int16_t));
+  xBaldeQueue = xQueueCreate(10, sizeof(datosBalde));
+  xTelemetriaQueue = xQueueCreate(10, sizeof(datosBalde));
 
   //Creación de las tareas
   xTaskCreatePinnedToCore(vReadHumidityTask, "sensor", 4096, NULL, 2, NULL, 1);

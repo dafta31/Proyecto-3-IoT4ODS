@@ -5,9 +5,9 @@ Funcionalidad: Se conecta a la thingsboard usando el protocolo de MQTT. Además 
 a la desconexión del router.
 Versión: 2.3.11
 */
-#define MI_RED "RED"          //Este valor más los dos a continuación deben cambiarse por la red
-#define MI_CLAVE "CONTRASEÑA" //contraseña y token del thingsboard respectivo.
-#define MI_TOKEN "TOKEN"
+#define MI_RED "Belkin89"          //Este valor más los dos a continuación deben cambiarse por la red
+#define MI_CLAVE "prosperidad82" //contraseña y token del thingsboard respectivo.
+#define MI_TOKEN "LELwSNsg8JS0S4ES3W0V"
 
 #include <WiFi.h>
 #include <PubSubClient.h>
