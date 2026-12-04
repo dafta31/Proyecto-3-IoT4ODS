@@ -15,6 +15,7 @@ Versión: 2.3.11
 
 SemaphoreHandle_t xI2CMutex;
 QueueHandle_t xBaldeQueue;
+QueueHandle_t xTelemtriaQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
@@ -97,6 +98,7 @@ void setup() {
 
   xI2CMutex = xSemaphoreCreateMutex();
   xBaldeQueue = xQueueCreate(10, sizeof(datosBalde));
+  xTelemetriaQueue = xQueueCreate(10, sizeof(datosBalde));
 
   //Creación de las tareas
   xTaskCreatePinnedToCore(vReadHumidityTask, "sensor", 4096, NULL, 2, NULL, 1);
