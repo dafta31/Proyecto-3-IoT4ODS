@@ -31,6 +31,7 @@ QueueHandle_t xTelemetriaQueue;
 QueueHandle_t xControlQueue;
 QueueHandle_t xComandoQueue;
 QueueHandle_t xRespaldoQueue;
+QueueHandle_t xEnvioQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
@@ -62,19 +63,14 @@ void callback(char* topic, byte* payload, unsigned int length){
 }
 
 void vRespaldo(void *pvParameters){
-  char payload[64];
   for( ;; ){
     if(client.connected()){
       datosBalde dato;
       if(xQueueReceive(xRespaldoQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
-        const char* estadoBalde = dato.baldeLleno ? "true" : "false";
-        snprintf(payload, sizeof(payload), "{\"humedad\":%d,\"baldeLleno\":%s}", dato.humedad, estadoBalde);
-        client.publish("v1/devices/me/telemetry", payload);
-        Serial.print("Respaldo publicado: ");
-        Serial.println(payload);
+        xQueueSend(xEnvioQueue, &dato, pdMS_TO_TICKS(10));
       }
     }
-      vTaskDelay(pdMS_TO_TICKS(200));
+    vTaskDelay(pdMS_TO_TICKS(200));
   }
 }
 
@@ -139,9 +135,12 @@ void vTelemetria(void *pvParameters){
       snprintf(payload, sizeof(payload), "{\"humedad\":%d,\"baldeLleno\":%s}", dato.humedad, estadoBalde);
       client.publish("v1/devices/me/telemetry", payload);
     }
-
+    if(xQueueReceive(xEnvioQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
+      const char* estadoBalde = dato.baldeLleno ? "true" : "false";
+      snprintf(payload, sizeof(payload), "{\"humedad\":%d,\"baldeLleno\":%s}", dato.humedad, estadoBalde);
+      client.publish("v1/devices/me/telemetry", payload);
+    }
     vTaskDelay(pdMS_TO_TICKS(100));
-    
   }
 }
 
@@ -232,13 +231,14 @@ void setup() {
   xControlQueue = xQueueCreate(10, sizeof(datosBalde));
   xComandoQueue = xQueueCreate(10, sizeof(ordenRPC));
   xRespaldoQueue = xQueueCreate(200, sizeof(datosBalde));
+  xEnvioQueue = xQueueCreate(200, sizeof(datosBalde));
 
   //Creación de las tareas
-  xTaskCreatePinnedToCore(vReadSensorsTask, "sensor", 4096, NULL, 2, NULL, 1);
+  xTaskCreatePinnedToCore(vReadSensorsTask, "sensor", 4096, NULL, 3, NULL, 1);
   xTaskCreatePinnedToCore(vPrintSensorLCD, "lcd", 4096, NULL, 1, NULL, 1);
   xTaskCreatePinnedToCore(vTelemetria, "telemetria", 8192, NULL, 1, NULL, 0);
-  xTaskCreatePinnedToCore(vControl, "control", 4096, NULL, 1, NULL, 1);
-  xTaskCreatePinnedToCore(vRespaldo, "respaldo", 4096, NULL, 1, NULL, 1);
+  xTaskCreatePinnedToCore(vControl, "control", 4096, NULL, 2, NULL, 1);
+  xTaskCreatePinnedToCore(vRespaldo, "respaldo", 4096, NULL, 0, NULL, 1);
 
 }
 
