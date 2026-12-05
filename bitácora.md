@@ -26,6 +26,7 @@
 | 30/11/2026 | Se ejecuta la primera prueba con agua con la válvula que funciona con baja presión. |
 | 02/12/2026 | Se soldan cables más largos al sensor de nivel de agua, a la válvula solenoide y al enchufe de 120 V. |
 | 03/12/2026 | Se compró un módulo de relé ya que el ESP32 por si soĺo no puede energizar la bobina. Se realizó el código WiFi_MQTT de prueba que realiza la conexión a internet y a thingsboard y además es resiliente a la desconexión del WiFi. Se intentó cambiar el LCD por uno de 3.3 V porque el de 5 V cuesta leer los números. Se terminaron de soldar el sensor de humedad con el convertidor analógico digital (ADS1015) y una fuente de celular de 5 V. | 2500 |
+| 05/12/2026 | Se realizó la prueba funcional del circuito haciendo uso de cuatro tareas corriendo en main.iso |
 
 **Total de gastos registrados:** 
 
