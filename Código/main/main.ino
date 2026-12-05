@@ -30,6 +30,7 @@ QueueHandle_t xBaldeQueue;
 QueueHandle_t xTelemetriaQueue;
 QueueHandle_t xControlQueue;
 QueueHandle_t xComandoQueue;
+QueueHandle_t xRespaldoQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
@@ -58,6 +59,23 @@ void callback(char* topic, byte* payload, unsigned int length){
   orden.esModo = (mensaje.indexOf("setModo") != -1);
   orden.valor = (mensaje.indexOf("true") != -1);
   xQueueSend(xComandoQueue, &orden, 0);
+}
+
+void vRespaldo(void *pvParameters){
+  char payload[64];
+  for( ;; ){
+    if(client.connected()){
+      datosBalde dato;
+      if(xQueueReceive(xRespaldoQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
+        const char* estadoBalde = dato.baldeLleno ? "true" : "false";
+        snprintf(payload, sizeof(payload), "{\"humedad\":%d,\"baldeLleno\":%s}", dato.humedad, estadoBalde);
+        client.publish("v1/devices/me/telemetry", payload);
+        Serial.print("Respaldo publicado: ");
+        Serial.println(payload);
+      }
+    }
+      vTaskDelay(pdMS_TO_TICKS(200));
+  }
 }
 
 void vControl(void *pvParameters){
@@ -145,6 +163,7 @@ void vReadSensorsTask(void *pvParameters){
     xQueueSend(xBaldeQueue, &dato, 0);
     xQueueSend(xTelemetriaQueue, &dato, 0);
     xQueueSend(xControlQueue, &dato, 0);
+    xQueueSend(xRespaldoQueue, &dato, 0);
 
     float volts = ads.computeVolts(raw);
     //Serial.print("Valor crudo: ");
@@ -212,12 +231,14 @@ void setup() {
   xTelemetriaQueue = xQueueCreate(10, sizeof(datosBalde));
   xControlQueue = xQueueCreate(10, sizeof(datosBalde));
   xComandoQueue = xQueueCreate(10, sizeof(ordenRPC));
+  xRespaldoQueue = xQueueCreate(200, sizeof(datosBalde));
 
   //Creación de las tareas
   xTaskCreatePinnedToCore(vReadSensorsTask, "sensor", 4096, NULL, 2, NULL, 1);
   xTaskCreatePinnedToCore(vPrintSensorLCD, "lcd", 4096, NULL, 1, NULL, 1);
   xTaskCreatePinnedToCore(vTelemetria, "telemetria", 8192, NULL, 1, NULL, 0);
   xTaskCreatePinnedToCore(vControl, "control", 4096, NULL, 1, NULL, 1);
+  xTaskCreatePinnedToCore(vRespaldo, "respaldo", 4096, NULL, 1, NULL, 1);
 
 }
 
