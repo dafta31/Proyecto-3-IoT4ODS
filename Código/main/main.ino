@@ -4,26 +4,128 @@ Fecha de creación: 29/Nov/2026
 Funcionalidad: Utilizando el sensor de humedad YL-69 y el ADS1015 e imprimirlos en la pantalla LCD.
 Versión: 2.3.11
 */
+#define MI_RED "Belkin89"
+#define MI_CLAVE "prosperidad82"
+#define MI_TOKEN "LELwSNsg8JS0S4ES3W0V"
 #define PIN_NIVEL 4
-
+#define PIN_VALVULA 2
+//Sensores
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/semphr.h>
 #include <Adafruit_ADS1X15.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+//Telemetría
+#include <WiFi.h>
+#include <PubSubClient.h>
 
+const int SIN_ORDEN = 0;
+const int ORDEN_ENCENDER = 1;
+const int ORDEN_APAGAR = 2;
+
+//Sensores
 SemaphoreHandle_t xI2CMutex;
 QueueHandle_t xBaldeQueue;
 QueueHandle_t xTelemetriaQueue;
+QueueHandle_t xControlQueue;
+QueueHandle_t xComandoQueue;
 
 Adafruit_ADS1015 ads;
 LiquidCrystal_I2C lcd(0x27,16,2);
+//Telemetría
+WiFiClient espClient;
+PubSubClient client(espClient);
+bool subscribeActive = false;
 
 struct datosBalde {
   int16_t humedad;
   bool baldeLleno;
 };
+
+struct ordenRPC {
+  bool esModo;  //true = setModo, false = setOutput
+  bool valor;
+};
+
+void callback(char* topic, byte* payload, unsigned int length){
+  String mensaje = "";
+  for(unsigned int i = 0; i < length; i++){
+    mensaje += (char)payload[i];
+  }
+  Serial.println(mensaje);
+  ordenRPC orden;
+  orden.esModo = (mensaje.indexOf("setModo") != -1);
+  orden.valor = (mensaje.indexOf("true") != -1);
+  xQueueSend(xComandoQueue, &orden, 0);
+}
+
+void vControl(void *pvParameters){
+  bool baldeLleno = false;
+  bool humedadSeca = false;
+  bool modoManual = false;
+  bool ordenValvula = false;
+  for( ;; ){
+    datosBalde dato;
+    ordenRPC orden;
+    if(xQueueReceive(xControlQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
+      baldeLleno = dato.baldeLleno;
+      humedadSeca = (dato.humedad > 1600);
+    }
+    if(xQueueReceive(xComandoQueue, &orden, 0)== pdTRUE){
+      if(orden.esModo)
+        modoManual = orden.valor;
+      else
+        ordenValvula = orden.valor;
+    }
+    bool encender;
+    if(!baldeLleno)
+      encender = false;
+    else if(modoManual)
+      encender = ordenValvula;
+    else
+      encender = humedadSeca;
+
+    digitalWrite(PIN_VALVULA, encender ? LOW : HIGH);
+  }
+}
+
+void vTelemetria(void *pvParameters){
+  datosBalde dato;
+  char payload[64];
+  for( ;; ){
+    if(WiFi.status() != WL_CONNECTED){
+      WiFi.begin(MI_RED, MI_CLAVE);
+      //Serial.println(". ");
+      vTaskDelay(pdMS_TO_TICKS(5000));
+      continue;
+    }
+    if(!client.connected()){
+      subscribeActive = false;
+      //if(client.connect("ESP32_Riego", MI_TOKEN, NULL)){
+      //  Serial.println("MQTT conectado");
+      //}
+      client.connect("ESP32_Riego", MI_TOKEN, NULL);
+      vTaskDelay(pdMS_TO_TICKS(5000));
+      continue;
+    }
+    if(!subscribeActive){
+      client.subscribe("v1/devices/me/rpc/request/+");
+      Serial.println("Suscrito a RPC");
+      subscribeActive = true;
+    }
+    //Serial.println(client.state());
+    client.loop();
+    if(xQueueReceive(xTelemetriaQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
+      const char* estadoBalde = dato.baldeLleno ? "true" : "false";
+      snprintf(payload, sizeof(payload), "{\"humedad\":%d,\"baldeLleno\":%s}", dato.humedad, estadoBalde);
+      client.publish("v1/devices/me/telemetry", payload);
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(100));
+    
+  }
+}
 
 void vReadSensorsTask(void *pvParameters){
   TickType_t tiempo = xTaskGetTickCount();
@@ -42,6 +144,7 @@ void vReadSensorsTask(void *pvParameters){
     //Se anota el mensaje en la cola
     xQueueSend(xBaldeQueue, &dato, 0);
     xQueueSend(xTelemetriaQueue, &dato, 0);
+    xQueueSend(xControlQueue, &dato, 0);
 
     float volts = ads.computeVolts(raw);
     //Serial.print("Valor crudo: ");
@@ -83,6 +186,12 @@ void setup() {
   Serial.begin(115200);
 
   pinMode(PIN_NIVEL, INPUT_PULLUP);
+  pinMode(PIN_VALVULA, OUTPUT);
+  digitalWrite(PIN_VALVULA,HIGH); //Se apaga la válvula desde el inicio
+
+  client.setServer("thingsboard.cloud", 1883);
+  client.setSocketTimeout(5);
+  client.setCallback(callback);
 
   //Asignación de los pines SDA, SCL(en ese orden)
   Wire.begin(21,22);
@@ -101,10 +210,14 @@ void setup() {
   xI2CMutex = xSemaphoreCreateMutex();
   xBaldeQueue = xQueueCreate(10, sizeof(datosBalde));
   xTelemetriaQueue = xQueueCreate(10, sizeof(datosBalde));
+  xControlQueue = xQueueCreate(10, sizeof(datosBalde));
+  xComandoQueue = xQueueCreate(10, sizeof(ordenRPC));
 
   //Creación de las tareas
   xTaskCreatePinnedToCore(vReadSensorsTask, "sensor", 4096, NULL, 2, NULL, 1);
   xTaskCreatePinnedToCore(vPrintSensorLCD, "lcd", 4096, NULL, 1, NULL, 1);
+  xTaskCreatePinnedToCore(vTelemetria, "telemetria", 8192, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(vControl, "control", 4096, NULL, 1, NULL, 1);
 
 }
 
