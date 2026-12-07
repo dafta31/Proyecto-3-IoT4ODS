@@ -4,8 +4,8 @@ Fecha de creación: 29/Nov/2026
 Funcionalidad: Utilizando el sensor de humedad YL-69 y el ADS1015 e imprimirlos en la pantalla LCD.
 Versión: 2.3.11
 */
-#define MI_RED "Belkin89"
-#define MI_CLAVE "prosperidad82"
+#define MI_RED "nova 5T"
+#define MI_CLAVE "12345678"
 #define MI_TOKEN "LELwSNsg8JS0S4ES3W0V"
 #define PIN_NIVEL 4
 #define PIN_VALVULA 2
