@@ -84,7 +84,7 @@ void vControl(void *pvParameters){
     ordenRPC orden;
     if(xQueueReceive(xControlQueue, &dato, pdMS_TO_TICKS(10)) == pdTRUE){
       baldeLleno = dato.baldeLleno;
-      humedadSeca = (dato.humedad > 1600);
+      humedadSeca = (dato.humedad > 1400);
     }
     if(xQueueReceive(xComandoQueue, &orden, 0)== pdTRUE){
       if(orden.esModo)
